@@ -15,14 +15,11 @@
                 <pattern>
                     <pattern>
                         {
-                            "logType": "%X{logType:-}",
-                            "eventName": "%X{eventName:-}",
-                            "traceId": "%X{traceId:-}",
-                            "userId": "%X{userId:-}",
-                            "success": "%X{success:-}",
-                            "logMessage": "%X{message:-}",
+                            "level": "%level",
+                            "thread": "%thread",
+                            "logger": "%logger",
                             "message": "%message",
-                            "level": "%level"
+                            "trace": "%exception{5}"
                         }
                     </pattern>
                 </pattern>
@@ -43,20 +40,21 @@
                 <pattern>
                     <pattern>
                         {
-                            "logType": "%X{logType:-}",
-                            "eventName": "%X{eventName:-}",
-                            "traceId": "%X{traceId:-}",
-                            "userId": "%X{userId:-}",
-                            "success": "%X{success:-}",
-                            "logMessage": "%X{message:-}",
-                            "message": "%message",
-                            "level": "%level"
+                            "level": "%level",
+                            "thread": "%thread",
+                            "message": "%message"
                         }
                     </pattern>
                 </pattern>
             </providers>
         </encoder>
     </appender>
+
+    <springProfile name="test">
+        <root level="INFO">
+            <appender-ref ref="CONSOLE" />
+        </root>
+    </springProfile>
 
     <springProfile name="dev">
         <root level="INFO">

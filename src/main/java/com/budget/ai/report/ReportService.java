@@ -1,23 +1,18 @@
 package com.budget.ai.report;
 
+import com.budget.ai.batch.dto.CategoryComparisonResult;
 import com.budget.ai.logging.aop.OperationLog;
 import com.budget.ai.report.dto.response.NotificationInfoDto;
 import com.budget.ai.report.dto.response.NotificationResponse;
 import com.budget.ai.report.dto.response.ReportResponse;
 import com.budget.ai.response.CustomException;
 import com.budget.ai.response.ErrorCode;
-import org.springframework.batch.core.*;
-import org.springframework.batch.core.launch.JobLauncher;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.YearMonth;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * 리포트 조회 Service
@@ -26,18 +21,9 @@ import java.util.*;
 public class ReportService {
 
     private final ReportRepository reportRepository;
-    private final JobLauncher jobLauncher;
-    private final Job reportBatchJob;
-    private final Job deadLetterRetryJob;
 
-    public ReportService(ReportRepository reportRepository,
-                         JobLauncher jobLauncher,
-                         @Qualifier("saveReportJob") Job reportBatchJob,
-                         @Qualifier("deadLetterRetryJob") Job deadLetterRetryJob) {
+    public ReportService(ReportRepository reportRepository) {
         this.reportRepository = reportRepository;
-        this.jobLauncher = jobLauncher;
-        this.reportBatchJob = reportBatchJob;
-        this.deadLetterRetryJob = deadLetterRetryJob;
     }
 
     /**
@@ -73,47 +59,41 @@ public class ReportService {
         return new ReportResponse(reportMessage);
     }
 
-    /**
-     * 배치 수동 실행
-     */
-    @OperationLog(eventName = "리포트 생성 배치 수동 실행")
-    public void runBatchJob() {
-        YearMonth twoMonthsAgo = YearMonth.now(ZoneOffset.UTC).minusMonths(2);
-        YearMonth oneMonthAgo = YearMonth.now(ZoneOffset.UTC).minusMonths(1);
+    public void saveOrUpdateReports(List<? extends CategoryComparisonResult> results) {
+        if (results.isEmpty()) return;
 
-        LocalDateTime startDate = twoMonthsAgo.atDay(1).atStartOfDay();
-        LocalDateTime endDate = oneMonthAgo.atEndOfMonth().atTime(LocalTime.MAX);
+        List<Report> existsReports = reportRepository.findByUserIdInAndReportMonthIn(
+                results.stream().map(CategoryComparisonResult::userId).toList(),
+                results.stream().map(CategoryComparisonResult::yearMonth).toList()
+        );
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
-        String startDateStr = startDate.format(formatter);
-        String endDateStr = endDate.format(formatter);
+        Map<String, Report> existsMap = existsReports.stream()
+                .collect(Collectors.toMap(
+                        r -> r.getUserId() + "_" + r.getReportMonth(),
+                        Function.identity()
+                ));
 
-        Map<String, JobParameter<?>> param = new HashMap<>();
-        param.put("startDate", new JobParameter<>(startDateStr, String.class));
-        param.put("endDate", new JobParameter<>(endDateStr, String.class));
+        List<Report> newReports = new ArrayList<>();
 
-        JobParameters jobParameters = new JobParameters(param);
+        for (CategoryComparisonResult dto : results) {
+            String key = dto.userId() + "_" + dto.yearMonth();
 
-        try {
-            JobExecution jobExecution = jobLauncher.run(reportBatchJob, jobParameters);
-        } catch (Exception e) {
-            throw new CustomException(ErrorCode.BATCH_RUN_ERROR);
+            if (existsMap.containsKey(key)) {
+                Report existReport = existsMap.get(key);
+
+                existReport.updateReportMessage(dto.reportMessage());
+            } else {
+                newReports.add(Report.builder()
+                        .userId(dto.userId())
+                        .reportMonth(dto.yearMonth())
+                        .reportMessage(dto.reportMessage())
+                        .notificationMessage(dto.notificationMessage())
+                        .build());
+            }
         }
-    }
 
-    /**
-     * 배치 실패한 작업들 수동 재실행
-     */
-    @OperationLog(eventName = "리포트 생성 배치 실패 건 수동 실행")
-    public void runDeadLetterBatchJob() {
-        JobParameters jobParameters = new JobParametersBuilder()
-                .addLong("timestamp", System.currentTimeMillis())
-                .toJobParameters();
-
-        try {
-            JobExecution jobExecution = jobLauncher.run(deadLetterRetryJob, jobParameters);
-        } catch (Exception e) {
-            throw new CustomException(ErrorCode.BATCH_RUN_ERROR);
+        if (!newReports.isEmpty()) {
+            reportRepository.saveAll(newReports);
         }
     }
 }

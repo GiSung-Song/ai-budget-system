@@ -41,4 +41,6 @@ public interface CardRepository extends JpaRepository<Card, Long> {
      * @return Card
      */
     Optional<Card> findByCardCompanyTypeAndCardNumberAndUserId(CardCompanyType cardCompanyType, String cardNumber, Long userId);
+
+    void deleteAllByUserId(Long userId);
 }

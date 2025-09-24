@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
 import com.budget.ai.logging.AuditLogUtil;
+import com.budget.ai.logging.LogUtil;
 import com.budget.ai.logging.aop.OperationLog;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -152,7 +153,7 @@ public class AuthService {
         } finally {
             AuditLogUtil.logAudit(
                     this,
-                    new Object[]{accessToken},
+                    LogUtil.wrapArgs(new String[]{"accessToken"}, new Object[]{accessToken}),
                     "로그아웃",
                     "logout",
                     null,

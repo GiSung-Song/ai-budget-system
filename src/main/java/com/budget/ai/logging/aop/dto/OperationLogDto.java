@@ -38,7 +38,7 @@ public record OperationLogDto(
 
         @Schema(description = "메시지")
         String message
-) implements LogDto {
+) {
     public static OperationLogDto successLog(
             String eventName, String traceId, String userId, Long duration,
             String className, String methodName, Object[] args

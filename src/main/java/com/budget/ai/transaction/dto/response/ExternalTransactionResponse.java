@@ -21,6 +21,9 @@ public record ExternalTransactionResponse(
             @Schema(description = "환불/취소 시 참조하는 카드사 거래 고유 ID", example = "TXN123456780")
             String originalMerchantId,
 
+            @Schema(description = "카드 번호", example = "123412341234")
+            String cardNumber,
+
             @Schema(description = "거래 금액", example = "12500.50")
             BigDecimal amount,
 

@@ -3,6 +3,7 @@ package com.budget.ai.card;
 import com.budget.ai.card.dto.request.RegisterCardRequest;
 import com.budget.ai.card.dto.response.CardInfoResponse;
 import com.budget.ai.logging.AuditLogUtil;
+import com.budget.ai.logging.LogUtil;
 import com.budget.ai.logging.aop.AuditEntityId;
 import com.budget.ai.logging.aop.AuditLog;
 import com.budget.ai.logging.aop.OperationLog;
@@ -69,7 +70,7 @@ public class CardService {
         } finally {
             AuditLogUtil.logAudit(
                     this,
-                    new Object[]{request},
+                    LogUtil.wrapArgs(new String[]{"userId", "request"}, new Object[]{userId, request}),
                     "카드 등록",
                     "registerCard",
                     "INSERT",

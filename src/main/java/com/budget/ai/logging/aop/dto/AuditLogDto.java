@@ -51,7 +51,7 @@ public record AuditLogDto(
 
         @Schema(description = "요청 클라이언트 IP")
         String clientIP
-) implements LogDto {
+) {
     public static AuditLogDto successLog(
             String eventName, String traceId, String userId, Long duration,
             String className, String methodName, Object[] args, String operationType,

@@ -234,7 +234,7 @@ public class TransactionService {
         } finally {
             AuditLogUtil.logAudit(
                     this,
-                    new Object[]{request},
+                    new Object[]{new String[]{"userId", "request"}, new Object[]{userId, request}},
                     "거래 내역 동기화",
                     "syncTransaction",
                     "INSERT",
@@ -244,7 +244,6 @@ public class TransactionService {
                     success
             );
         }
-
     }
 
     private ExternalTransactionResponse callCardTransactionAPI(String cardNumber, OffsetDateTime startDate, OffsetDateTime endDate) {

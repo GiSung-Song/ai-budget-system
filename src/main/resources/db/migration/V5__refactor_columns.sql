@@ -1,0 +1,7 @@
+-- 1. job_name 추가
+ALTER TABLE BATCH_DEAD_LETTER
+    ADD COLUMN job_name VARCHAR(100) NOT NULL AFTER ID;
+
+-- 2. job_execution_id 추가
+ALTER TABLE BATCH_DEAD_LETTER
+    ADD COLUMN job_execution_id BIGINT NOT NULL AFTER JOB_NAME;
