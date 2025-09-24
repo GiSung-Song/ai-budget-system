@@ -113,8 +113,6 @@ public class OpenAIService {
                 throw new CustomException(ErrorCode.API_CALL_WRONG_ANSWER);
             }
 
-            System.out.println("content = " + content);
-
             return content;
         });
 

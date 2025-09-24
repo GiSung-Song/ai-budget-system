@@ -8,6 +8,11 @@ filebeat.inputs:
     fields_under_root: true
     json.keys_under_root: true
     json.add_error_key: true
+    processors:
+      - decode_json_fields:
+          fields: ["message"]
+          target: ""
+          overwrite_keys: true
 
 setup.template.name: "ai-budget-logs"
 setup.template.pattern: "ai-budget-logs-*"

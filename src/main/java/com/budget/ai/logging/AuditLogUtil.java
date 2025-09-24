@@ -3,15 +3,19 @@ package com.budget.ai.logging;
 import com.budget.ai.logging.aop.dto.AuditLogDto;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
+import org.springframework.stereotype.Component;
 
 @Slf4j
-@RequiredArgsConstructor
+@Component
 public class AuditLogUtil {
 
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static ObjectMapper objectMapper;
+
+    public AuditLogUtil(ObjectMapper objectMapper) {
+        AuditLogUtil.objectMapper = objectMapper;
+    }
 
     private static final String MDC_UUID_KEY = "requestId";
     private static final String MDC_IP_KEY = "clientIp";
@@ -37,7 +41,7 @@ public class AuditLogUtil {
                 methodName, args, operationType, entity, entityId, message, clientIP);
 
         try {
-            String json = OBJECT_MAPPER.writeValueAsString(auditLogDto);
+            String json = objectMapper.writeValueAsString(auditLogDto);
 
             if (success) log.info(json);
             else log.error(json);

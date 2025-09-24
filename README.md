@@ -43,3 +43,26 @@
     - AOP + Logback + MDC 기반 JSON 로그
     - Filebeat로 로그 파일 수집 후 Elasticsearch로 전송
     - Kibana 이용하여 로그 분석 및 시각화 (이벤트별 실패 건수 등)
+
+## 테스트
+   - **통합테스트**
+      - Testcontainers로 실제 DB 환경 시뮬레이션
+      - 비즈니스 로직 및 예외 케이스 대부분 검증
+   - **E2E 테스트**
+      - RestAssured 기반 API 호출 시나리오 검증
+      - Happy path 중심으로 실제 서비스 흐름 검증
+        - **사용자 플로우**: 회원가입 -> 로그인 -> 카드 등록 -> 거래내역 동기화 및 중복 처리 확인 -> 거래 내역 조회 -> 통계 조회 -> 절약 방법 추천
+        - **배치 플로우**: 회원가입 -> 로그인 -> 거래 내역 동기화 -> 배치 수동 실행 -> 알림/리포트 조회
+   - **로컬 테스트**:
+      - `docker-compose`로 실제 운영 환경과 유사하게 구동
+      - 운영 관점에서 중요한 E2E 플로우 검증
+      - Postman Collection 링크: [API 테스트 컬렉션](postman/AI-Budget-E2E-TEST.postman_collection.json)
+
+## Kibana 모니터링
+### 1. 이벤트별 평균 실행 시간
+![Event Duration](docs/event_duration.png)
+*설명: 각 이벤트별 평균 실행시간 집계 그래프*
+
+### 2. 이벤트별 성공/실패 비율
+![Event Success/Failure](docs/event_success_fail.png)
+*설명: 각 이벤트별 성공/실패 비율 파이 차트로 시각화*

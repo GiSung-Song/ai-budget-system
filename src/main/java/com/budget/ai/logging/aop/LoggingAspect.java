@@ -1,7 +1,6 @@
 package com.budget.ai.logging.aop;
 
-import com.budget.ai.logging.LogMdcUtil;
-import com.budget.ai.logging.MaskingUtil;
+import com.budget.ai.logging.LogUtil;
 import com.budget.ai.logging.aop.dto.AuditLogDto;
 import com.budget.ai.logging.aop.dto.OperationLogDto;
 import com.budget.ai.response.CustomException;
@@ -45,10 +44,13 @@ public class LoggingAspect {
         String entityId = "";
 
         Object[] args = joinPoint.getArgs();
-        Object[] maskingArgs = MaskingUtil.makeMaskingData(args);
+        Object[] maskingArgs = LogUtil.makeMaskingData(args);
 
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
         Parameter[] parameters = signature.getMethod().getParameters();
+        String[] parameterNames = signature.getParameterNames();
+
+        Object[] wrappedArgs = LogUtil.wrapArgs(parameterNames, maskingArgs);
 
         for (int i = 0; i < parameters.length; i++) {
             if (parameters[i].isAnnotationPresent(AuditEntityId.class)) {
@@ -67,16 +69,12 @@ public class LoggingAspect {
 
             AuditLogDto failureLog = AuditLogDto.failureLog(
                     eventName, traceId, userId, className,
-                    methodName, maskingArgs, operationType,
+                    methodName, wrappedArgs, operationType,
                     entity, entityId, message, clientIp
             );
 
-            LogMdcUtil.setMdcField(failureLog);
-
             String jsonData = objectMapper.writeValueAsString(failureLog);
             log.error(jsonData, e);
-
-            LogMdcUtil.clearMdcField();
 
             throw e;
         }
@@ -85,16 +83,12 @@ public class LoggingAspect {
 
         AuditLogDto successLog = AuditLogDto.successLog(
                 eventName, traceId, userId, duration,
-                className, methodName, maskingArgs,
+                className, methodName, wrappedArgs,
                 operationType, entity, entityId, clientIp
         );
 
-        LogMdcUtil.setMdcField(successLog);
-
         String successJsonLog = objectMapper.writeValueAsString(successLog);
         log.info(successJsonLog);
-
-        LogMdcUtil.clearMdcField();
 
         return result;
     }
@@ -110,7 +104,12 @@ public class LoggingAspect {
         String methodName = joinPoint.getSignature().getName();
 
         Object[] args = joinPoint.getArgs();
-        Object[] maskingArgs = MaskingUtil.makeMaskingData(args);
+        Object[] maskingArgs = LogUtil.makeMaskingData(args);
+
+        MethodSignature signature = (MethodSignature) joinPoint.getSignature();
+        String[] parameterNames = signature.getParameterNames();
+
+        Object[] wrappedArgs = LogUtil.wrapArgs(parameterNames, maskingArgs);
 
         long start = System.currentTimeMillis();
         Object result;
@@ -122,15 +121,11 @@ public class LoggingAspect {
 
             OperationLogDto failureLog = OperationLogDto.failureLog(
                     eventName, traceId, userId, className,
-                    methodName, maskingArgs, message
+                    methodName, wrappedArgs, message
             );
-
-            LogMdcUtil.setMdcField(failureLog);
 
             String jsonData = objectMapper.writeValueAsString(failureLog);
             log.error(jsonData, e);
-
-            LogMdcUtil.clearMdcField();
 
             throw e;
         }
@@ -139,15 +134,11 @@ public class LoggingAspect {
 
         OperationLogDto successLog = OperationLogDto.successLog(
                 eventName, traceId, userId, duration,
-                className, methodName, maskingArgs
+                className, methodName, wrappedArgs
         );
-
-        LogMdcUtil.setMdcField(successLog);
 
         String successJsonLog = objectMapper.writeValueAsString(successLog);
         log.info(successJsonLog);
-
-        LogMdcUtil.clearMdcField();
 
         return result;
     }

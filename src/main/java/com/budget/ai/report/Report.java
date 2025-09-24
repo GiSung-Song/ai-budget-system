@@ -31,4 +31,8 @@ public class Report {
 
     @Column(name = "notification_message", nullable = false, columnDefinition = "TEXT")
     private String notificationMessage;
+
+    public void updateReportMessage(String reportMessage) {
+        this.reportMessage = reportMessage;
+    }
 }

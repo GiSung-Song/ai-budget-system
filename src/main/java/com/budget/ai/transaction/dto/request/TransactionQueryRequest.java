@@ -11,13 +11,12 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * 카드 거래내역 조회 요청 파라미터 DTO
+ * 거래내역 조회 요청 파라미터 DTO
  */
-@Schema(description = "카드 거래내역 조회 요청 파라미터 DTO")
+@Schema(description = "거래내역 조회 요청 파라미터 DTO")
 public record TransactionQueryRequest(
 
         @Schema(description = "카드 고유 ID", example = "1")
-        @Positive(message = "카드 고유 ID는 양수입니다.")
         Long cardId,
 
         @Schema(description = "조회 시작 날짜", example = "2025-03-20")
@@ -31,7 +30,6 @@ public record TransactionQueryRequest(
         LocalDate endDate,
 
         @Schema(description = "카테고리 고유 ID", example = "3")
-        @Positive(message = "카테고리 고유 ID는 양수입니다.")
         Long categoryId,
 
         @Schema(description = "거래 상태", example = "APPROVED")
@@ -41,11 +39,9 @@ public record TransactionQueryRequest(
         String merchantName,
 
         @Schema(description = "최소 금액", example = "1000.00")
-        @PositiveOrZero(message = "최소 금액은 0입니다.")
         BigDecimal amountMin,
 
         @Schema(description = "최대 금액", example = "1000.00")
-        @PositiveOrZero(message = "최대 금액은 0입니다.")
         BigDecimal amountMax,
 
         @Schema(description = "정렬 순서", example = "ASC")

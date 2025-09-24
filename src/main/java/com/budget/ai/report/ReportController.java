@@ -10,7 +10,10 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 리포트 관련 Controller
@@ -66,31 +69,5 @@ public class ReportController {
         ReportResponse report = reportService.getReport(userDetails.id(), reportId);
 
         return ResponseEntity.ok(SuccessResponse.of(report));
-    }
-
-    @Operation(summary = "리포트 배치 수동 실행", description = "리포트 배치를 수동으로 실행합니다.")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "리포트 배치 성공"),
-            @ApiResponse(responseCode = "401", description = "로그인 필요"),
-            @ApiResponse(responseCode = "500", description = "서버 오류")
-    })
-    @PostMapping("/run-report-batch")
-    public ResponseEntity<SuccessResponse<Void>> runReportBatch() {
-        reportService.runBatchJob();
-
-        return ResponseEntity.ok(SuccessResponse.of());
-    }
-
-    @Operation(summary = "실패 배치 수동 재실행", description = "실패한 배치를 수동 재실행합니다.")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "재실행 성공"),
-            @ApiResponse(responseCode = "401", description = "로그인 필요"),
-            @ApiResponse(responseCode = "500", description = "서버 오류")
-    })
-    @PostMapping("/run-dead-letter-report-batch")
-    public ResponseEntity<SuccessResponse<Void>> runDeadLetterReportBatch() {
-        reportService.runDeadLetterBatchJob();
-
-        return ResponseEntity.ok(SuccessResponse.of());
     }
 }
